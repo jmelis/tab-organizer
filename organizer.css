@@ -124,17 +124,17 @@ header h1 {
 .tabs-list {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 3px;
   min-height: 40px;
 }
 
 .tab-item {
   display: flex;
   align-items: center;
-  padding: 10px 14px;
+  padding: 4px 10px;
   background: #fafafa;
   border: 1px solid #e0e0e0;
-  border-radius: 6px;
+  border-radius: 4px;
   cursor: move;
   transition: all 0.2s ease;
   position: relative;
@@ -176,14 +176,16 @@ header h1 {
   flex: 1;
   min-width: 0;
   display: flex;
-  flex-direction: column;
-  gap: 4px;
+  align-items: center;
+  gap: 8px;
 }
 
 .tab-main-info {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1;
+  min-width: 0;
 }
 
 .tab-group-indicator {
@@ -195,20 +197,21 @@ header h1 {
 }
 
 .tab-title {
-  font-size: 14px;
+  font-size: 13px;
   color: #333;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
   flex: 1;
+  min-width: 0;
 }
 
 .tab-url {
-  font-size: 12px;
-  color: #666;
+  font-size: 11px;
+  color: #999;
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  flex-shrink: 0;
+  margin-left: 8px;
 }
 
 .tab-actions {
@@ -252,6 +255,16 @@ header h1 {
 .tab-action-btn.close-btn:hover {
   background: #ff4444;
   color: white;
+}
+
+.tab-action-btn.disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.tab-action-btn.disabled:hover {
+  background: none;
+  color: #666;
 }
 
 .group-badge {

@@ -141,11 +141,6 @@ function createTabElement(tab, windowId) {
   const mainInfo = document.createElement('div');
   mainInfo.className = 'tab-main-info';
 
-  const title = document.createElement('div');
-  title.className = 'tab-title';
-  title.textContent = tab.title || 'Untitled';
-  title.title = tab.title;
-
   // Tab group badge
   if (tab.groupId && tab.groupId !== -1 && tabGroups[tab.groupId]) {
     const badge = document.createElement('span');
@@ -154,6 +149,11 @@ function createTabElement(tab, windowId) {
     badge.textContent = tabGroups[tab.groupId].title || 'Group';
     mainInfo.appendChild(badge);
   }
+
+  const title = document.createElement('div');
+  title.className = 'tab-title';
+  title.textContent = tab.title || 'Untitled';
+  title.title = tab.title;
 
   mainInfo.appendChild(title);
 
@@ -167,8 +167,9 @@ function createTabElement(tab, windowId) {
   }
   url.title = tab.url;
 
+  mainInfo.appendChild(url);
+
   content.appendChild(mainInfo);
-  content.appendChild(url);
 
   // Actions
   const actions = document.createElement('div');
@@ -186,11 +187,18 @@ function createTabElement(tab, windowId) {
   const closeBtn = document.createElement('button');
   closeBtn.className = 'tab-action-btn close-btn';
   closeBtn.innerHTML = '×';
-  closeBtn.title = 'Close tab';
-  closeBtn.onclick = (e) => {
-    e.stopPropagation();
-    closeTab(tab.id);
-  };
+
+  if (tab.active) {
+    closeBtn.classList.add('disabled');
+    closeBtn.title = 'Cannot close active tab';
+    closeBtn.disabled = true;
+  } else {
+    closeBtn.title = 'Close tab';
+    closeBtn.onclick = (e) => {
+      e.stopPropagation();
+      closeTab(tab.id);
+    };
+  }
 
   actions.appendChild(pinBtn);
   actions.appendChild(closeBtn);
