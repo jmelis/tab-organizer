@@ -379,14 +379,28 @@ async function closeAllTabs(windowId) {
       return;
     }
 
-    // Confirm action
-    const excludedCount = window.tabs.length - tabsToClose.length;
-    const message = excludedCount > 0
-      ? `Close ${tabsToClose.length} tab(s)? (${excludedCount} will be kept: pinned, grouped, or excluded)`
-      : `Close all ${tabsToClose.length} tab(s)?`;
+    // Filter tabs to save to history (exclude based on history exclusion patterns)
+    const historyResult = await chrome.storage.sync.get(['historyExclusionPatterns']);
+    const historyPatterns = historyResult.historyExclusionPatterns || [];
+    const historyRegexes = historyPatterns.map(p => {
+      try {
+        return new RegExp(p);
+      } catch (e) {
+        console.error('Invalid history pattern:', p, e);
+        return null;
+      }
+    }).filter(r => r !== null);
 
-    if (!confirm(message)) {
-      return;
+    const tabsToSaveToHistory = tabsToClose.filter(tab => {
+      return !historyRegexes.some(regex => regex.test(tab.url));
+    });
+
+    // Notify background script to track this close event (only tabs not excluded from history)
+    if (tabsToSaveToHistory.length > 0) {
+      await chrome.runtime.sendMessage({
+        action: 'trackCloseEvent',
+        tabs: tabsToSaveToHistory
+      });
     }
 
     const tabIds = tabsToClose.map(tab => tab.id);
@@ -434,6 +448,11 @@ function updateStats() {
   document.getElementById('tab-count').textContent = `${totalTabs} tab${totalTabs !== 1 ? 's' : ''}`;
   document.getElementById('window-count').textContent = `${windows.length} window${windows.length !== 1 ? 's' : ''}`;
 }
+
+// Open history page
+document.getElementById('history-btn')?.addEventListener('click', () => {
+  chrome.tabs.create({ url: chrome.runtime.getURL('history.html') });
+});
 
 // Start the extension
 document.addEventListener('DOMContentLoaded', init);

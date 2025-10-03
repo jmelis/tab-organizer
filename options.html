@@ -36,6 +36,24 @@
         </div>
       </section>
 
+      <section>
+        <h2>History Tracking</h2>
+        <p class="description">Define URL patterns to exclude from being saved to closed tabs history.</p>
+
+        <div class="patterns-section">
+          <h3>History Exclusion Patterns (Regex)</h3>
+          <div id="history-patterns-list"></div>
+          <div class="add-pattern">
+            <input type="text" id="new-history-pattern" placeholder="e.g., chrome://|about:" />
+            <button id="add-history-pattern-btn">Add Pattern</button>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>Note:</strong> Tabs matching these patterns will be closed but won't appear in your history.
+        </div>
+      </section>
+
       <div class="actions">
         <span id="save-status"></span>
       </div>
