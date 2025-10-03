@@ -68,6 +68,13 @@ function createWindowElement(window, windowIndex) {
   consolidateBtn.title = 'Move all tabs from other windows to this window';
   consolidateBtn.onclick = () => consolidateTabs(window.id);
 
+  // Disable consolidate button if there's only one window
+  if (windows.length === 1) {
+    consolidateBtn.disabled = true;
+    consolidateBtn.classList.add('disabled');
+    consolidateBtn.title = 'No other windows to consolidate';
+  }
+
   const closeAllBtn = document.createElement('button');
   closeAllBtn.className = 'window-btn close-all-btn';
   closeAllBtn.textContent = 'Close All';

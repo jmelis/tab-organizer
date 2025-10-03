@@ -17,8 +17,8 @@ async function saveClosedTabsGroup(tabs) {
   // Add new event at the beginning
   history.unshift(closeEvent);
 
-  // Keep only last 100 close events to avoid storage bloat
-  const trimmedHistory = history.slice(0, 100);
+  // Keep only last 1000 close events to avoid storage bloat
+  const trimmedHistory = history.slice(0, 1000);
 
   // Save back to storage
   await chrome.storage.local.set({ closedTabsHistory: trimmedHistory });

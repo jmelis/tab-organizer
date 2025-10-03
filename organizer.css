@@ -121,6 +121,21 @@ header h1 {
   border-color: #c82333;
 }
 
+.window-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.window-btn.disabled:hover {
+  background: #1a73e8;
+  border-color: #1a73e8;
+}
+
+.window-btn.close-all-btn.disabled:hover {
+  background: #dc3545;
+  border-color: #dc3545;
+}
+
 .tabs-list {
   display: flex;
   flex-direction: column;
