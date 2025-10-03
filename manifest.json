@@ -5,8 +5,10 @@
   "description": "Organize, reorder, and manage your browser tabs across windows and tab groups",
   "permissions": [
     "tabs",
-    "tabGroups"
+    "tabGroups",
+    "storage"
   ],
+  "options_page": "options.html",
   "action": {
     "default_popup": "popup.html",
     "default_icon": {

@@ -348,12 +348,48 @@ async function closeAllTabs(windowId) {
     const window = windows.find(w => w.id === windowId);
     if (!window) return;
 
-    // Confirm action
-    if (!confirm(`Close all ${window.tabs.length} tabs in this window?`)) {
+    // Load exclusion patterns
+    const result = await chrome.storage.sync.get(['exclusionPatterns']);
+    const patterns = result.exclusionPatterns || [];
+    const regexes = patterns.map(p => {
+      try {
+        return new RegExp(p);
+      } catch (e) {
+        console.error('Invalid pattern:', p, e);
+        return null;
+      }
+    }).filter(r => r !== null);
+
+    // Filter tabs to close (exclude pinned, grouped, and pattern-matched tabs)
+    const tabsToClose = window.tabs.filter(tab => {
+      // Don't close pinned tabs
+      if (tab.pinned) return false;
+
+      // Don't close tabs in a group
+      if (tab.groupId && tab.groupId !== -1) return false;
+
+      // Don't close tabs matching exclusion patterns
+      if (regexes.some(regex => regex.test(tab.url))) return false;
+
+      return true;
+    });
+
+    if (tabsToClose.length === 0) {
+      alert('No tabs to close (all tabs are pinned, grouped, or excluded)');
       return;
     }
 
-    const tabIds = window.tabs.map(tab => tab.id);
+    // Confirm action
+    const excludedCount = window.tabs.length - tabsToClose.length;
+    const message = excludedCount > 0
+      ? `Close ${tabsToClose.length} tab(s)? (${excludedCount} will be kept: pinned, grouped, or excluded)`
+      : `Close all ${tabsToClose.length} tab(s)?`;
+
+    if (!confirm(message)) {
+      return;
+    }
+
+    const tabIds = tabsToClose.map(tab => tab.id);
     await chrome.tabs.remove(tabIds);
 
     // Reload the view

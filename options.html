@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tab Organizer - Settings</title>
+  <link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Tab Organizer Settings</h1>
+    </header>
+
+    <main>
+      <section>
+        <h2>Close All Protection</h2>
+        <p class="description">Define URL patterns to exclude from "Close All" operations. Tabs matching these patterns will not be closed.</p>
+
+        <div class="patterns-section">
+          <h3>Exclusion Patterns (Regex)</h3>
+          <div id="patterns-list"></div>
+          <div class="add-pattern">
+            <input type="text" id="new-pattern" placeholder="e.g., github\.com|stackoverflow\.com" />
+            <button id="add-pattern-btn">Add Pattern</button>
+          </div>
+        </div>
+
+        <div class="info-box">
+          <strong>Note:</strong> "Close All" will automatically exclude:
+          <ul>
+            <li>Pinned tabs</li>
+            <li>Tabs in a group</li>
+            <li>Tabs matching your exclusion patterns</li>
+          </ul>
+        </div>
+      </section>
+
+      <div class="actions">
+        <span id="save-status"></span>
+      </div>
+    </main>
+  </div>
+
+  <script src="options.js"></script>
+</body>
+</html>
