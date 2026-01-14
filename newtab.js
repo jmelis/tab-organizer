@@ -2,9 +2,14 @@
 let windows = [];
 let tabGroups = {};
 let draggedTab = null;
+let currentTabId = null;
 
 // Initialize the extension
 async function init() {
+  // Get the current tab ID so we can close it when navigating
+  const [currentTab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  currentTabId = currentTab?.id;
+
   await loadTabs();
   renderWindows();
   updateStats();
@@ -195,9 +200,10 @@ function createTabElement(tab, windowId) {
   closeBtn.className = 'tab-action-btn close-btn';
   closeBtn.innerHTML = '×';
 
-  if (tab.active) {
+  // Don't allow closing the current new tab page
+  if (tab.id === currentTabId) {
     closeBtn.classList.add('disabled');
-    closeBtn.title = 'Cannot close active tab';
+    closeBtn.title = 'Cannot close current tab';
     closeBtn.disabled = true;
   } else {
     closeBtn.title = 'Close tab';
@@ -214,10 +220,18 @@ function createTabElement(tab, windowId) {
   tabEl.appendChild(content);
   tabEl.appendChild(actions);
 
-  // Add click handler to focus tab
-  tabEl.addEventListener('click', () => {
-    chrome.tabs.update(tab.id, { active: true });
-    chrome.windows.update(windowId, { focused: true });
+  // Add click handler to focus tab and close this new tab page
+  tabEl.addEventListener('click', async () => {
+    // Don't navigate if clicking on the current tab
+    if (tab.id === currentTabId) return;
+
+    await chrome.tabs.update(tab.id, { active: true });
+    await chrome.windows.update(windowId, { focused: true });
+
+    // Close the new tab page
+    if (currentTabId) {
+      chrome.tabs.remove(currentTabId);
+    }
   });
 
   // Drag and drop handlers
@@ -367,13 +381,16 @@ async function closeAllTabs(windowId) {
       }
     }).filter(r => r !== null);
 
-    // Filter tabs to close (exclude pinned, grouped, and pattern-matched tabs)
+    // Filter tabs to close (exclude pinned, grouped, current tab, and pattern-matched tabs)
     const tabsToClose = window.tabs.filter(tab => {
       // Don't close pinned tabs
       if (tab.pinned) return false;
 
       // Don't close tabs in a group
       if (tab.groupId && tab.groupId !== -1) return false;
+
+      // Don't close the current new tab page
+      if (tab.id === currentTabId) return false;
 
       // Don't close tabs matching exclusion patterns
       if (regexes.some(regex => regex.test(tab.url))) return false;
