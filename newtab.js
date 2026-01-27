@@ -97,7 +97,8 @@ function createWindowElement(window, windowIndex) {
 
   const info = document.createElement('div');
   info.className = 'window-info';
-  info.textContent = `${window.tabs.length} tabs`;
+  const visibleTabCount = window.tabs.filter(tab => tab.id !== currentTabId).length;
+  info.textContent = `${visibleTabCount} tab${visibleTabCount !== 1 ? 's' : ''}`;
 
   headerLeft.appendChild(title);
   headerLeft.appendChild(info);
@@ -119,6 +120,12 @@ function createWindowElement(window, windowIndex) {
     consolidateBtn.title = 'No other windows to consolidate';
   }
 
+  const sortBtn = document.createElement('button');
+  sortBtn.className = 'window-btn sort-btn';
+  sortBtn.textContent = 'Sort by Domain';
+  sortBtn.title = 'Sort tabs by domain (Google first, then alphabetically)';
+  sortBtn.onclick = () => sortTabsByDomain(window.id);
+
   const closeAllBtn = document.createElement('button');
   closeAllBtn.className = 'window-btn close-all-btn';
   closeAllBtn.textContent = 'Close All';
@@ -126,6 +133,7 @@ function createWindowElement(window, windowIndex) {
   closeAllBtn.onclick = () => closeAllTabs(window.id);
 
   actions.appendChild(consolidateBtn);
+  actions.appendChild(sortBtn);
   actions.appendChild(closeAllBtn);
 
   header.appendChild(headerLeft);
@@ -138,8 +146,16 @@ function createWindowElement(window, windowIndex) {
   // Add drop zone functionality
   setupDropZone(tabsList, window.id);
 
-  window.tabs.forEach(tab => {
-    const tabEl = createTabElement(tab, window.id);
+  // Filter out the current tab organizer tab
+  const visibleTabs = window.tabs.filter(tab => tab.id !== currentTabId);
+
+  // Track seen URLs to identify duplicates
+  const seenUrls = new Set();
+
+  visibleTabs.forEach(tab => {
+    const isDuplicate = seenUrls.has(tab.url);
+    seenUrls.add(tab.url);
+    const tabEl = createTabElement(tab, window.id, isDuplicate);
     tabsList.appendChild(tabEl);
   });
 
@@ -150,7 +166,7 @@ function createWindowElement(window, windowIndex) {
 }
 
 // Create a tab element
-function createTabElement(tab, windowId) {
+function createTabElement(tab, windowId, isDuplicate = false) {
   const tabEl = document.createElement('div');
   tabEl.className = 'tab-item';
   if (tab.pinned) {
@@ -159,6 +175,14 @@ function createTabElement(tab, windowId) {
   tabEl.draggable = true;
   tabEl.dataset.tabId = tab.id;
   tabEl.dataset.windowId = windowId;
+
+  // Duplicate indicator (shown on duplicates, not the first occurrence)
+  if (isDuplicate) {
+    const dupIndicator = document.createElement('dup');
+    dupIndicator.className = 'dup-indicator';
+    dupIndicator.textContent = 'dup';
+    tabEl.appendChild(dupIndicator);
+  }
 
   // Tab group indicator
   if (tab.groupId && tab.groupId !== -1 && tabGroups[tab.groupId]) {
@@ -282,6 +306,18 @@ function createTabElement(tab, windowId) {
         closeTab(tab.id);
       }
     }
+  });
+
+  // Show full URL in status bar on hover
+  tabEl.addEventListener('mouseenter', () => {
+    const statusBar = document.getElementById('status-bar');
+    statusBar.textContent = tab.url;
+    statusBar.classList.add('visible');
+  });
+
+  tabEl.addEventListener('mouseleave', () => {
+    const statusBar = document.getElementById('status-bar');
+    statusBar.classList.remove('visible');
   });
 
   // Drag and drop handlers
@@ -516,9 +552,83 @@ async function consolidateTabs(targetWindowId) {
   }
 }
 
+// Sort tabs by domain (Google domains first, then by domain levels right-to-left)
+async function sortTabsByDomain(windowId) {
+  try {
+    const window = windows.find(w => w.id === windowId);
+    if (!window) return;
+
+    // Get domain from URL
+    const getDomain = (url) => {
+      try {
+        return new URL(url).hostname;
+      } catch (e) {
+        return url;
+      }
+    };
+
+    // Compare domains by levels from right to left
+    // e.g., for c.b.a.com: first compare by 'a.com', then 'b', then 'c'
+    const compareDomains = (domainA, domainB) => {
+      const partsA = domainA.split('.').reverse();
+      const partsB = domainB.split('.').reverse();
+
+      const maxLen = Math.max(partsA.length, partsB.length);
+      for (let i = 0; i < maxLen; i++) {
+        const partA = partsA[i] || '';
+        const partB = partsB[i] || '';
+        const cmp = partA.localeCompare(partB);
+        if (cmp !== 0) return cmp;
+      }
+      return 0;
+    };
+
+    // Separate pinned and unpinned tabs (pinned tabs stay in place)
+    const pinnedTabs = window.tabs.filter(tab => tab.pinned);
+    const unpinnedTabs = window.tabs.filter(tab => !tab.pinned);
+
+    // Sort unpinned tabs: Google domains first, then by domain levels
+    const isGoogleDomain = (domain) => {
+      return domain === 'google.com' || domain.endsWith('.google.com');
+    };
+
+    unpinnedTabs.sort((a, b) => {
+      const domainA = getDomain(a.url);
+      const domainB = getDomain(b.url);
+
+      // Google domains always come first
+      const isGoogleA = isGoogleDomain(domainA);
+      const isGoogleB = isGoogleDomain(domainB);
+
+      if (isGoogleA && !isGoogleB) return -1;
+      if (!isGoogleA && isGoogleB) return 1;
+
+      // Otherwise sort by domain levels (right to left)
+      return compareDomains(domainA, domainB);
+    });
+
+    // Move tabs to their new positions (after all pinned tabs)
+    const startIndex = pinnedTabs.length;
+    for (let i = 0; i < unpinnedTabs.length; i++) {
+      await chrome.tabs.move(unpinnedTabs[i].id, {
+        index: startIndex + i
+      });
+    }
+
+    // Reload the view
+    await loadTabs();
+    renderWindows();
+    updateStats();
+  } catch (error) {
+    console.error('Error sorting tabs by domain:', error);
+  }
+}
+
 // Update statistics
 function updateStats() {
-  const totalTabs = windows.reduce((sum, window) => sum + window.tabs.length, 0);
+  const totalTabs = windows.reduce((sum, window) => {
+    return sum + window.tabs.filter(tab => tab.id !== currentTabId).length;
+  }, 0);
   document.getElementById('tab-count').textContent = `${totalTabs} tab${totalTabs !== 1 ? 's' : ''}`;
   document.getElementById('window-count').textContent = `${windows.length} window${windows.length !== 1 ? 's' : ''}`;
 }

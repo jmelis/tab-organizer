@@ -383,6 +383,18 @@ header h1 {
   flex-shrink: 0;
 }
 
+.dup-indicator {
+  font-size: 10px;
+  font-weight: 600;
+  color: #ff4444;
+  background: rgba(255, 68, 68, 0.15);
+  padding: 2px 5px;
+  border-radius: 3px;
+  margin-right: 8px;
+  flex-shrink: 0;
+  text-transform: uppercase;
+}
+
 .tab-favicon {
   width: 16px;
   height: 16px;
@@ -598,4 +610,29 @@ body.theme-terminal::-webkit-scrollbar-thumb {
 
 .tab-item.search-hidden {
   display: none;
+}
+
+/* Status bar for showing full URL on hover */
+.status-bar {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 4px 12px;
+  font-size: 12px;
+  font-family: var(--font-mono);
+  background: var(--bg-secondary);
+  border-top: 1px solid var(--border-color);
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  pointer-events: none;
+  z-index: 1000;
+}
+
+.status-bar.visible {
+  opacity: 1;
 }
