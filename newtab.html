@@ -6,13 +6,29 @@
   <title>Tab Organizer</title>
   <link rel="stylesheet" href="newtab.css">
 </head>
-<body>
+<body class="theme-dark-ide">
+  <div id="search-container" class="search-container hidden">
+    <input type="text" id="search-input" placeholder="Search tabs..." autocomplete="off">
+    <span class="search-hint">↵ to navigate • esc to close</span>
+  </div>
   <div class="container">
     <header>
-      <h1>Tab Organizer</h1>
-      <div class="stats">
-        <span id="tab-count">0 tabs</span>
-        <span id="window-count">0 windows</span>
+      <div class="header-left">
+        <h1>Tab Organizer</h1>
+        <div class="stats">
+          <span id="tab-count">0 tabs</span>
+          <span id="window-count">0 windows</span>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="theme-selector">
+          <label for="theme-select">Theme</label>
+          <select id="theme-select">
+            <option value="theme-dark-ide">Dark IDE</option>
+            <option value="theme-minimal">Minimal</option>
+            <option value="theme-terminal">Terminal</option>
+          </select>
+        </div>
         <button id="history-btn">History</button>
       </div>
     </header>

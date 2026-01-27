@@ -6,6 +6,9 @@ let currentTabId = null;
 
 // Initialize the extension
 async function init() {
+  // Load saved theme
+  await loadTheme();
+
   // Get the current tab ID so we can close it when navigating
   const [currentTab] = await chrome.tabs.query({ active: true, currentWindow: true });
   currentTabId = currentTab?.id;
@@ -13,6 +16,42 @@ async function init() {
   await loadTabs();
   renderWindows();
   updateStats();
+
+  // Setup theme selector
+  setupThemeSelector();
+}
+
+// Load theme from storage
+async function loadTheme() {
+  const result = await chrome.storage.sync.get(['theme']);
+  const theme = result.theme || 'theme-dark-ide';
+  applyTheme(theme);
+}
+
+// Apply theme to body
+function applyTheme(theme) {
+  document.body.className = theme;
+  const themeSelect = document.getElementById('theme-select');
+  if (themeSelect) {
+    themeSelect.value = theme;
+  }
+}
+
+// Save theme to storage
+async function saveTheme(theme) {
+  await chrome.storage.sync.set({ theme });
+}
+
+// Setup theme selector event listener
+function setupThemeSelector() {
+  const themeSelect = document.getElementById('theme-select');
+  if (themeSelect) {
+    themeSelect.addEventListener('change', async (e) => {
+      const theme = e.target.value;
+      applyTheme(theme);
+      await saveTheme(theme);
+    });
+  }
 }
 
 // Load all tabs from all windows
@@ -231,6 +270,17 @@ function createTabElement(tab, windowId) {
     // Close the new tab page
     if (currentTabId) {
       chrome.tabs.remove(currentTabId);
+    }
+  });
+
+  // Middle-click to close tab
+  tabEl.addEventListener('auxclick', (e) => {
+    if (e.button === 1) {
+      e.preventDefault();
+      e.stopPropagation();
+      if (tab.id !== currentTabId) {
+        closeTab(tab.id);
+      }
     }
   });
 
@@ -478,5 +528,212 @@ document.getElementById('history-btn')?.addEventListener('click', () => {
   chrome.tabs.create({ url: chrome.runtime.getURL('history.html') });
 });
 
+// ==================== FUZZY SEARCH ====================
+
+let searchVisible = false;
+let topMatch = null;
+
+// Score a match - higher is better, 0 means no match
+function fuzzyScore(query, text) {
+  query = query.toLowerCase();
+  text = text.toLowerCase();
+
+  // Exact full match
+  if (text === query) return 10000;
+
+  // Text starts with query
+  if (text.startsWith(query)) return 5000 + (query.length / text.length) * 100;
+
+  // Query is a contiguous substring
+  const substringIndex = text.indexOf(query);
+  if (substringIndex !== -1) {
+    // Bonus for matching at word boundary
+    if (substringIndex === 0 || /\W/.test(text[substringIndex - 1])) {
+      return 3000 + (query.length / text.length) * 100;
+    }
+    return 2000 + (query.length / text.length) * 100;
+  }
+
+  // Word starts with query
+  const words = text.split(/\W+/);
+  for (const word of words) {
+    if (word.startsWith(query)) {
+      return 1500;
+    }
+  }
+
+  // Fuzzy match - but only if characters are reasonably close together
+  let queryIndex = 0;
+  let firstMatchIndex = -1;
+  let lastMatchIndex = -1;
+
+  for (let i = 0; i < text.length && queryIndex < query.length; i++) {
+    if (text[i] === query[queryIndex]) {
+      if (firstMatchIndex === -1) firstMatchIndex = i;
+      lastMatchIndex = i;
+      queryIndex++;
+    }
+  }
+
+  // All characters found
+  if (queryIndex === query.length) {
+    const matchSpan = lastMatchIndex - firstMatchIndex + 1;
+    const density = query.length / matchSpan;
+
+    // Only accept fuzzy matches where characters are close together
+    // (span should be at most 3x the query length)
+    if (matchSpan <= query.length * 3) {
+      return Math.round(500 * density);
+    }
+  }
+
+  return 0;
+}
+
+// Get all tabs as flat array with their elements
+function getAllTabsWithElements() {
+  const tabs = [];
+  document.querySelectorAll('.tab-item').forEach(el => {
+    const tabId = parseInt(el.dataset.tabId);
+    const windowId = parseInt(el.dataset.windowId);
+    const title = el.querySelector('.tab-title')?.textContent || '';
+    const url = el.querySelector('.tab-url')?.textContent || '';
+    tabs.push({ el, tabId, windowId, title, url });
+  });
+  return tabs;
+}
+
+// Perform search and update UI
+function performSearch(query) {
+  const tabs = getAllTabsWithElements();
+
+  // Clear previous search state
+  tabs.forEach(({ el }) => {
+    el.classList.remove('search-match', 'search-top-match', 'search-hidden');
+  });
+  topMatch = null;
+
+  if (!query.trim()) {
+    return;
+  }
+
+  // Score and filter tabs
+  const scored = tabs.map(tab => ({
+    ...tab,
+    score: Math.max(
+      fuzzyScore(query, tab.title),
+      fuzzyScore(query, tab.url)
+    )
+  })).filter(t => t.score > 0);
+
+  // Sort by score descending
+  scored.sort((a, b) => b.score - a.score);
+
+  // Hide non-matching tabs
+  tabs.forEach(({ el, tabId }) => {
+    const isMatch = scored.some(s => s.tabId === tabId);
+    if (!isMatch) {
+      el.classList.add('search-hidden');
+    }
+  });
+
+  // Highlight matches
+  scored.forEach((tab, index) => {
+    if (index === 0) {
+      tab.el.classList.add('search-top-match');
+      topMatch = tab;
+    } else {
+      tab.el.classList.add('search-match');
+    }
+  });
+}
+
+// Show search
+function showSearch() {
+  const container = document.getElementById('search-container');
+  const input = document.getElementById('search-input');
+  container.classList.remove('hidden');
+  input.value = '';
+  input.focus();
+  searchVisible = true;
+}
+
+// Hide search and reset
+function hideSearch() {
+  const container = document.getElementById('search-container');
+  const input = document.getElementById('search-input');
+  container.classList.add('hidden');
+  input.value = '';
+  searchVisible = false;
+  topMatch = null;
+
+  // Reset all tabs visibility
+  document.querySelectorAll('.tab-item').forEach(el => {
+    el.classList.remove('search-match', 'search-top-match', 'search-hidden');
+  });
+}
+
+// Navigate to top match
+async function navigateToTopMatch() {
+  if (!topMatch) return;
+
+  await chrome.tabs.update(topMatch.tabId, { active: true });
+  await chrome.windows.update(topMatch.windowId, { focused: true });
+
+  // Close the new tab page
+  if (currentTabId) {
+    chrome.tabs.remove(currentTabId);
+  }
+}
+
+// Setup search keyboard handlers
+function setupSearch() {
+  const input = document.getElementById('search-input');
+
+  // Global Cmd+K / Ctrl+K listener
+  document.addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
+      e.preventDefault();
+      if (searchVisible) {
+        hideSearch();
+      } else {
+        showSearch();
+      }
+    }
+
+    // Escape to close
+    if (e.key === 'Escape' && searchVisible) {
+      e.preventDefault();
+      hideSearch();
+    }
+  });
+
+  // Search input handlers
+  input?.addEventListener('input', (e) => {
+    performSearch(e.target.value);
+  });
+
+  input?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      navigateToTopMatch();
+    }
+  });
+}
+
 // Start the extension
-document.addEventListener('DOMContentLoaded', init);
+document.addEventListener('DOMContentLoaded', () => {
+  init();
+  setupSearch();
+});
+
+// Listen for commands from background script
+chrome.runtime.onMessage.addListener((message) => {
+  if (message.action === 'toggleSearch') {
+    if (searchVisible) {
+      hideSearch();
+    } else {
+      showSearch();
+    }
+  }
+});

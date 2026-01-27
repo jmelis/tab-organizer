@@ -1,13 +1,145 @@
+/* Base styles and CSS variables */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap');
+
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
 }
 
+:root {
+  --font-mono: 'JetBrains Mono', 'Fira Code', 'SF Mono', 'Monaco', 'Consolas', monospace;
+  --font-system: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+}
+
+/* ==================== THEME: Dark IDE ==================== */
+body.theme-dark-ide {
+  --font-family: var(--font-system);
+  --bg-primary: #1e1e1e;
+  --bg-secondary: #252526;
+  --bg-tertiary: #2d2d2d;
+  --bg-hover: #3c3c3c;
+  --bg-active: #094771;
+
+  --text-primary: #d4d4d4;
+  --text-secondary: #858585;
+  --text-muted: #6a6a6a;
+
+  --border-color: #3c3c3c;
+  --border-hover: #555;
+
+  --accent-blue: #569cd6;
+  --accent-green: #6a9955;
+  --accent-purple: #c586c0;
+  --accent-orange: #ce9178;
+  --accent-yellow: #dcdcaa;
+
+  --btn-primary-bg: #0e639c;
+  --btn-primary-hover: #1177bb;
+  --btn-danger-bg: #c74e4e;
+  --btn-danger-hover: #d65d5d;
+
+  --shadow: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --radius: 4px;
+
+  --pinned-bg: #1e3a5f;
+  --pinned-border: #569cd6;
+}
+
+/* ==================== THEME: Minimal ==================== */
+body.theme-minimal {
+  --font-family: var(--font-system);
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #f1f3f4;
+  --bg-hover: #e8eaed;
+  --bg-active: #e3f2fd;
+
+  --text-primary: #202124;
+  --text-secondary: #5f6368;
+  --text-muted: #9aa0a6;
+
+  --border-color: #e0e0e0;
+  --border-hover: #bdbdbd;
+
+  --accent-blue: #1a73e8;
+  --accent-green: #34a853;
+  --accent-purple: #a142f4;
+  --accent-orange: #ea8600;
+  --accent-yellow: #f9ab00;
+
+  --btn-primary-bg: #1a73e8;
+  --btn-primary-hover: #1557b0;
+  --btn-danger-bg: #d93025;
+  --btn-danger-hover: #b3261e;
+
+  --shadow: none;
+  --radius: 2px;
+
+  --pinned-bg: #e8f0fe;
+  --pinned-border: #1a73e8;
+}
+
+/* ==================== THEME: Terminal ==================== */
+body.theme-terminal {
+  --font-family: var(--font-mono);
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #111111;
+  --bg-tertiary: #1a1a1a;
+  --bg-hover: #222222;
+  --bg-active: #0d2818;
+
+  --text-primary: #33ff33;
+  --text-secondary: #22aa22;
+  --text-muted: #116611;
+
+  --border-color: #1a3a1a;
+  --border-hover: #2a5a2a;
+
+  --accent-blue: #33ccff;
+  --accent-green: #33ff33;
+  --accent-purple: #ff33ff;
+  --accent-orange: #ffaa33;
+  --accent-yellow: #ffff33;
+
+  --btn-primary-bg: #0d5a0d;
+  --btn-primary-hover: #0f7a0f;
+  --btn-danger-bg: #8b0000;
+  --btn-danger-hover: #a50000;
+
+  --shadow: 0 0 10px rgba(51, 255, 51, 0.1);
+  --radius: 0px;
+
+  --pinned-bg: #0d2818;
+  --pinned-border: #33ff33;
+}
+
+/* Add scanline effect for terminal theme */
+body.theme-terminal::before {
+  content: '';
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0, 0, 0, 0.15),
+    rgba(0, 0, 0, 0.15) 1px,
+    transparent 1px,
+    transparent 2px
+  );
+  pointer-events: none;
+  z-index: 9999;
+}
+
+/* ==================== BASE STYLES ==================== */
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
-  background: #f5f5f5;
+  font-family: var(--font-family);
+  background: var(--bg-primary);
+  color: var(--text-primary);
   min-height: 100vh;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .container {
@@ -16,44 +148,97 @@ body {
   padding: 24px;
 }
 
+/* ==================== HEADER ==================== */
 header {
-  background: white;
-  padding: 16px;
-  border-radius: 8px;
+  background: var(--bg-secondary);
+  padding: 16px 20px;
+  border-radius: var(--radius);
   margin-bottom: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
 }
 
 header h1 {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 600;
-  margin-bottom: 8px;
-  color: #333;
+  color: var(--text-primary);
+  letter-spacing: -0.5px;
 }
 
 .stats {
   display: flex;
   gap: 16px;
-  font-size: 13px;
-  color: #666;
+  font-size: 12px;
+  color: var(--text-secondary);
   align-items: center;
 }
 
+.header-right {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
 #history-btn {
-  padding: 6px 12px;
-  background: #007bff;
-  color: white;
+  padding: 8px 14px;
+  background: var(--btn-primary-bg);
+  color: var(--text-primary);
   border: none;
-  border-radius: 4px;
-  font-size: 13px;
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: var(--font-family);
   cursor: pointer;
   transition: background 0.2s ease;
 }
 
 #history-btn:hover {
-  background: #0056b3;
+  background: var(--btn-primary-hover);
 }
 
+/* Theme selector */
+.theme-selector {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.theme-selector label {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+#theme-select {
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  font-size: 12px;
+  font-family: var(--font-family);
+  cursor: pointer;
+}
+
+#theme-select:hover {
+  border-color: var(--border-hover);
+}
+
+#theme-select:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+}
+
+/* ==================== WINDOWS CONTAINER ==================== */
 .windows-container {
   display: flex;
   flex-direction: column;
@@ -61,36 +246,37 @@ header h1 {
 }
 
 .window {
-  background: white;
-  border-radius: 8px;
+  background: var(--bg-secondary);
+  border-radius: var(--radius);
   padding: 16px;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+  box-shadow: var(--shadow);
+  border: 1px solid var(--border-color);
 }
 
 .window-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  margin-bottom: 16px;
+  margin-bottom: 12px;
   padding-bottom: 12px;
-  border-bottom: 2px solid #e0e0e0;
+  border-bottom: 1px solid var(--border-color);
 }
 
 .window-header-left {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 2px;
 }
 
 .window-title {
-  font-size: 16px;
+  font-size: 14px;
   font-weight: 600;
-  color: #333;
+  color: var(--accent-blue);
 }
 
 .window-info {
-  font-size: 13px;
-  color: #666;
+  font-size: 11px;
+  color: var(--text-muted);
 }
 
 .window-actions {
@@ -99,42 +285,43 @@ header h1 {
 }
 
 .window-btn {
-  padding: 8px 16px;
-  border: 1px solid #ddd;
-  border-radius: 6px;
-  background: white;
-  color: #333;
-  font-size: 13px;
+  padding: 6px 12px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-family: var(--font-family);
   font-weight: 500;
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: all 0.15s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
 .window-btn:hover {
-  background: #f5f5f5;
-  border-color: #ccc;
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
 }
 
 .window-btn.consolidate-btn {
-  background: #1a73e8;
-  color: white;
-  border-color: #1a73e8;
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
 }
 
 .window-btn.consolidate-btn:hover {
-  background: #1557b0;
-  border-color: #1557b0;
+  background: var(--btn-primary-hover);
+  border-color: var(--btn-primary-hover);
 }
 
 .window-btn.close-all-btn {
-  background: #dc3545;
-  color: white;
-  border-color: #dc3545;
+  background: var(--btn-danger-bg);
+  border-color: var(--btn-danger-bg);
 }
 
 .window-btn.close-all-btn:hover {
-  background: #c82333;
-  border-color: #c82333;
+  background: var(--btn-danger-hover);
+  border-color: var(--btn-danger-hover);
 }
 
 .window-btn.disabled {
@@ -143,37 +330,38 @@ header h1 {
 }
 
 .window-btn.disabled:hover {
-  background: #1a73e8;
-  border-color: #1a73e8;
+  background: var(--btn-primary-bg);
+  border-color: var(--btn-primary-bg);
 }
 
 .window-btn.close-all-btn.disabled:hover {
-  background: #dc3545;
-  border-color: #dc3545;
+  background: var(--btn-danger-bg);
+  border-color: var(--btn-danger-bg);
 }
 
+/* ==================== TABS LIST ==================== */
 .tabs-list {
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
   min-height: 40px;
 }
 
 .tab-item {
   display: flex;
   align-items: center;
-  padding: 4px 10px;
-  background: #fafafa;
-  border: 1px solid #e0e0e0;
-  border-radius: 4px;
-  cursor: move;
-  transition: all 0.2s ease;
+  padding: 6px 10px;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all 0.15s ease;
   position: relative;
 }
 
 .tab-item:hover {
-  background: #f0f0f0;
-  border-color: #ccc;
+  background: var(--bg-hover);
+  border-color: var(--border-hover);
 }
 
 .tab-item.dragging {
@@ -182,16 +370,15 @@ header h1 {
 }
 
 .tab-item.drag-over {
-  border-top: 3px solid #1a73e8;
+  border-top: 2px solid var(--accent-blue);
 }
 
 .tab-item.pinned {
-  background: #e8f0fe;
-  border-color: #1a73e8;
+  /* Same styling as regular tabs - pin indicator is sufficient */
 }
 
 .pin-indicator {
-  font-size: 14px;
+  font-size: 12px;
   margin-right: 8px;
   flex-shrink: 0;
 }
@@ -201,6 +388,7 @@ header h1 {
   height: 16px;
   margin-right: 10px;
   flex-shrink: 0;
+  border-radius: 2px;
 }
 
 .tab-content {
@@ -220,16 +408,16 @@ header h1 {
 }
 
 .tab-group-indicator {
-  width: 4px;
-  height: 24px;
-  border-radius: 2px;
+  width: 3px;
+  height: 20px;
+  border-radius: 1px;
   margin-right: 4px;
   flex-shrink: 0;
 }
 
 .tab-title {
-  font-size: 13px;
-  color: #333;
+  font-size: 12px;
+  color: var(--text-primary);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -238,8 +426,8 @@ header h1 {
 }
 
 .tab-url {
-  font-size: 11px;
-  color: #999;
+  font-size: 10px;
+  color: var(--text-muted);
   white-space: nowrap;
   flex-shrink: 0;
   margin-left: 8px;
@@ -253,33 +441,34 @@ header h1 {
 
 .tab-action-btn {
   background: none;
-  border: none;
+  border: 1px solid transparent;
   cursor: pointer;
-  padding: 6px;
-  border-radius: 4px;
-  color: #666;
-  font-size: 14px;
+  padding: 4px;
+  border-radius: var(--radius);
+  color: var(--text-secondary);
+  font-size: 12px;
   line-height: 1;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 28px;
-  height: 28px;
-  transition: all 0.2s ease;
+  width: 24px;
+  height: 24px;
+  transition: all 0.15s ease;
 }
 
 .tab-action-btn:hover {
-  background: #e0e0e0;
+  background: var(--bg-hover);
+  border-color: var(--border-color);
 }
 
 .tab-action-btn.pin-btn:hover {
-  background: #1a73e8;
-  color: white;
+  background: var(--btn-primary-bg);
+  color: var(--text-primary);
 }
 
 .tab-action-btn.close-btn:hover {
-  background: #ff4444;
-  color: white;
+  background: var(--btn-danger-bg);
+  color: var(--text-primary);
 }
 
 .tab-action-btn.disabled {
@@ -289,49 +478,124 @@ header h1 {
 
 .tab-action-btn.disabled:hover {
   background: none;
-  color: #666;
+  border-color: transparent;
+  color: var(--text-secondary);
 }
 
 .group-badge {
-  font-size: 10px;
-  padding: 3px 8px;
-  border-radius: 10px;
-  color: white;
+  font-size: 9px;
+  padding: 2px 6px;
+  border-radius: 2px;
+  color: #fff;
   font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
 }
 
 .drop-zone {
   min-height: 40px;
-  border: 2px dashed #ccc;
-  border-radius: 6px;
+  border: 1px dashed var(--border-color);
+  border-radius: var(--radius);
   display: flex;
   align-items: center;
   justify-content: center;
-  color: #999;
-  font-size: 13px;
+  color: var(--text-muted);
+  font-size: 11px;
   margin-top: 8px;
 }
 
 .drop-zone.drag-over {
-  border-color: #1a73e8;
-  background: #e8f0fe;
-  color: #1a73e8;
+  border-color: var(--accent-blue);
+  background: var(--bg-active);
+  color: var(--accent-blue);
 }
 
-/* Scrollbar styling */
+/* ==================== SCROLLBAR ==================== */
 body::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 body::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--bg-primary);
 }
 
 body::-webkit-scrollbar-thumb {
-  background: #888;
-  border-radius: 5px;
+  background: var(--border-color);
+  border-radius: 4px;
 }
 
 body::-webkit-scrollbar-thumb:hover {
-  background: #555;
+  background: var(--border-hover);
+}
+
+/* Terminal theme specific scrollbar */
+body.theme-terminal::-webkit-scrollbar-thumb {
+  background: var(--accent-green);
+  opacity: 0.5;
+}
+
+/* ==================== FLOATING SEARCH ==================== */
+.search-container {
+  position: fixed;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 8px 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.search-container.hidden {
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-50%) translateY(-10px);
+}
+
+#search-input {
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  padding: 8px 12px;
+  font-size: 14px;
+  font-family: var(--font-family);
+  color: var(--text-primary);
+  width: 300px;
+  outline: none;
+}
+
+#search-input:focus {
+  border-color: var(--accent-blue);
+}
+
+#search-input::placeholder {
+  color: var(--text-muted);
+}
+
+.search-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Highlight matching tabs */
+.tab-item.search-match {
+  background: var(--bg-active);
+  border-color: var(--accent-blue);
+}
+
+.tab-item.search-top-match {
+  background: var(--bg-active);
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 0 1px var(--accent-blue);
+}
+
+.tab-item.search-hidden {
+  display: none;
 }
